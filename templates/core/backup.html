@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Backup &amp; restore{% endblock %}
+{% block content %}
+<h3 class="mb-3">Backup &amp; restore</h3>
+{% if problem %}
+  <div class="alert alert-warning">{{ problem }}</div>
+{% else %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h5>Back up now</h5>
+      <p class="text-muted small">All your products, stock, sales and customers are in one file. Keep copies on a flash drive too.</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <form method="post" action="{% url 'core:backup_download' %}">{% csrf_token %}
+          <button class="btn btn-primary" type="submit">Download a backup</button></form>
+        <form method="post" action="{% url 'core:backup_save' %}">{% csrf_token %}
+          <button class="btn btn-outline-primary" type="submit">Save to the backups folder</button></form>
+      </div>
+      <div class="small text-muted mt-2">Backups folder: {{ backup_folder }}</div>
+    </div></div>
+
+    <div class="card shadow-sm"><div class="card-header">Backups in the folder</div>
+      <ul class="list-group list-group-flush">
+        {% for b in backups %}<li class="list-group-item d-flex justify-content-between"><span>{{ b.name }}</span><span class="text-muted">{{ b.size_kb }} KB</span></li>
+        {% empty %}<li class="list-group-item text-muted">None yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-danger"><div class="card-body">
+      <h5 class="text-danger">Restore from a backup</h5>
+      <p class="small text-muted">This replaces everything currently in the system with the contents of the backup file.
+        A copy of the current data is saved first, and you will be logged out.</p>
+      <form method="post" action="{% url 'core:backup_restore' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input class="form-control mb-2" type="file" name="backup_file" accept=".sqlite3,.db" required>
+        <input class="form-control mb-2" name="confirm" placeholder="Type RESTORE to confirm" autocomplete="off" required>
+        <button class="btn btn-outline-danger w-100" type="submit">Restore backup</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

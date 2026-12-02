@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ sale.receipt_no }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="m-0">Receipt {{ sale.receipt_no }}
+    {% if sale.status == "voided" %}<span class="badge text-bg-danger">Voided</span>{% endif %}
+  </h3>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'sales:sale_list' %}">All sales</a>
+    <a class="btn btn-primary" target="_blank" href="{% url 'sales:receipt' sale.pk %}">Print receipt</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th>
+              {% if user.is_owner and sale.status == "completed" %}<th>Return</th>{% endif %}</tr>
+          </thead>
+          <tbody>
+          {% for i in items %}
+            <tr>
+              <td>{{ i.product.name }}{% if i.returned %}<div class="small text-muted">Returned: {{ i.returned }}</div>{% endif %}</td>
+              <td class="text-end">{{ i.quantity }}</td>
+              <td class="text-end">{{ shop.currency_symbol }}{{ i.unit_price }}</td>
+              <td class="text-end">{{ shop.currency_symbol }}{{ i.line_total }}</td>
+              {% if user.is_owner and sale.status == "completed" %}
+              <td style="min-width:260px">
+                {% if i.returnable > 0 %}
+                <form method="post" action="{% url 'sales:sale_return' sale.pk i.pk %}" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <input class="form-control form-control-sm" style="width:80px" name="quantity" type="number" step="any" min="0.01" max="{{ i.returnable }}" placeholder="Qty" required>
+                  <input class="form-control form-control-sm" name="reason" placeholder="Reason" required>
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">Return</button>
+                </form>
+                {% else %}<span class="text-muted small">All returned</span>{% endif %}
+              </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between"><span>Subtotal</span><span>{{ shop.currency_symbol }}{{ sale.subtotal }}</span></div>
+      <div class="d-flex justify-content-between"><span>Discount</span><span>{{ shop.currency_symbol }}{{ sale.discount }}</span></div>
+      <div class="d-flex justify-content-between fs-5"><strong>Total</strong><strong>{{ shop.currency_symbol }}{{ sale.total }}</strong></div>
+      <hr>
+      <div class="small text-muted">
+        Payment: {{ sale.get_payment_method_display }}<br>
+        {% if sale.payment_method == "credit" %}Paid now: {{ shop.currency_symbol }}{{ sale.amount_paid }}<br>Owed at sale: {{ shop.currency_symbol }}{{ sale.balance_due }}<br>{% endif %}
+        Customer: {{ sale.customer|default:"Walk-in" }}<br>
+        Cashier: {{ sale.cashier|default:"-" }}<br>
+        Date: {{ sale.created_at|date:"d M Y H:i" }}
+        {% if user.is_owner %}<br>Profit: {{ shop.currency_symbol }}{{ sale.profit }}{% endif %}
+      </div>
+      {% if sale.status == "voided" %}
+        <div class="alert alert-danger mt-3 mb-0 small">
+          Voided by {{ sale.voided_by|default:"-" }} on {{ sale.voided_at|date:"d M Y H:i" }}.<br>Reason: {{ sale.void_reason }}
+        </div>
+      {% endif %}
+    </div></div>
+
+    {% if user.is_owner and sale.status == "completed" %}
+    <div class="card shadow-sm border-danger"><div class="card-body">
+      <h6 class="text-danger">Void this sale</h6>
+      <p class="small text-muted">Puts the stock back and cancels any unpaid credit. This cannot be undone.</p>
+      <form method="post" action="{% url 'sales:sale_void' sale.pk %}">
+        {% csrf_token %}
+        <input class="form-control mb-2" name="reason" placeholder="Reason" required>
+        <button class="btn btn-outline-danger w-100" type="submit">Void sale</button>
+      </form>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

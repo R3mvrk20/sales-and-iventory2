@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt {{ sale.receipt_no }}</title>
+  <style>
+    body { font-family: "Courier New", monospace; font-size: 13px; margin: 0; background: #eee; }
+    .receipt { width: 80mm; max-width: 100%; margin: 12px auto; padding: 10px; background: #fff; }
+    h1 { font-size: 16px; text-align: center; margin: 0 0 4px; }
+    .center { text-align: center; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 2px 0; vertical-align: top; }
+    .right { text-align: right; }
+    hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
+    .actions { text-align: center; margin: 12px; }
+    .void { text-align: center; font-weight: bold; border: 2px solid #000; padding: 4px; margin: 6px 0; }
+    @media print { body { background: #fff; } .receipt { margin: 0; width: auto; } .actions { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <button onclick="window.print()">Print</button>
+    <a href="{% url 'sales:pos' %}"><button type="button">New sale</button></a>
+    <a href="{% url 'sales:sale_list' %}"><button type="button">Sales list</button></a>
+    {# Only offered when this receipt is in its own pop-up window. Closing the main window would quit the app. #}
+    <button type="button" id="close-popup" style="display:none" onclick="window.close()">Close</button>
+  </div>
+  <script>
+    if (window.opener) { document.getElementById("close-popup").style.display = "inline"; }
+  </script>
+  <div class="receipt">
+    <h1>{{ shop.shop_name }}</h1>
+    <div class="center">{{ shop.address }}{% if shop.phone %}<br>{{ shop.phone }}{% endif %}</div>
+    <hr>
+    Receipt: {{ sale.receipt_no }}<br>
+    Date: {{ sale.created_at|date:"d M Y H:i" }}<br>
+    Cashier: {{ sale.cashier|default:"-" }}<br>
+    {% if sale.customer %}Customer: {{ sale.customer }}<br>{% endif %}
+    {% if sale.status == "voided" %}<div class="void">VOIDED</div>{% endif %}
+    <hr>
+    <table>
+      {% for i in items %}
+      <tr><td colspan="2">{{ i.product.name }}</td></tr>
+      <tr>
+        <td>{{ i.quantity }} x {{ i.unit_price }}{% if i.discount %} (-{{ i.discount }}){% endif %}</td>
+        <td class="right">{{ i.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <hr>
+    <table>
+      <tr><td>Subtotal</td><td class="right">{{ shop.currency_symbol }}{{ sale.subtotal }}</td></tr>
+      {% if sale.discount %}<tr><td>Discount</td><td class="right">-{{ shop.currency_symbol }}{{ sale.discount }}</td></tr>{% endif %}
+      <tr><td><strong>TOTAL</strong></td><td class="right"><strong>{{ shop.currency_symbol }}{{ sale.total }}</strong></td></tr>
+      <tr><td>Paid by</td><td class="right">{{ sale.get_payment_method_display }}</td></tr>
+      {% if sale.payment_method == "credit" %}
+        <tr><td>Paid now</td><td class="right">{{ shop.currency_symbol }}{{ sale.amount_paid }}</td></tr>
+        <tr><td>Balance owed</td><td class="right">{{ shop.currency_symbol }}{{ sale.balance_due }}</td></tr>
+      {% endif %}
+    </table>
+    <hr>
+    <div class="center">{{ shop.receipt_footer }}</div>
+  </div>
+</body>
+</html>

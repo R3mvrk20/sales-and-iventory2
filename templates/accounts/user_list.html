@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="m-0">Users</h3>
+  <a class="btn btn-primary" href="{% url 'accounts:user_add' %}">Add user</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Name</th><th>Username</th><th>Role</th><th>Last login</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr {% if not u.is_active %}class="text-muted"{% endif %}>
+          <td>{{ u.get_full_name|default:"-" }}</td>
+          <td>{{ u.username }}{% if u == user %} <span class="badge text-bg-info">you</span>{% endif %}</td>
+          <td>{{ u.get_role_display }}</td>
+          <td>{{ u.last_login|date:"d M Y H:i"|default:"never" }}</td>
+          <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Switched off</span>{% endif %}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user_edit' u.pk %}">Edit</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_set_password' u.pk %}">Set password</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header">What each role can do</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th></th><th class="text-center">Owner</th><th class="text-center">Sales staff</th><th class="text-center">Store keeper</th></tr></thead>
+          <tbody>
+            <tr><td>Make sales and print receipts</td><td class="text-center">Yes</td><td class="text-center">Yes</td><td class="text-center">-</td></tr>
+            <tr><td>See sales history</td><td class="text-center">All sales</td><td class="text-center">Own sales</td><td class="text-center">-</td></tr>
+            <tr><td>Customers and credit payments</td><td class="text-center">Yes</td><td class="text-center">Yes</td><td class="text-center">-</td></tr>
+            <tr><td>View products and stock levels</td><td class="text-center">Yes</td><td class="text-center">Yes</td><td class="text-center">Yes</td></tr>
+            <tr><td>See buying prices and profit</td><td class="text-center">Yes</td><td class="text-center">-</td><td class="text-center">-</td></tr>
+            <tr><td>Stock in, adjustments, suppliers, categories</td><td class="text-center">Yes</td><td class="text-center">-</td><td class="text-center">Yes</td></tr>
+            <tr><td>Add or edit products and prices</td><td class="text-center">Yes</td><td class="text-center">-</td><td class="text-center">-</td></tr>
+            <tr><td>Void sales, returns, expenses, reports</td><td class="text-center">Yes</td><td class="text-center">-</td><td class="text-center">-</td></tr>
+            <tr><td>Users, settings, backup and restore</td><td class="text-center">Yes</td><td class="text-center">-</td><td class="text-center">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-warning">
+      <div class="card-body">
+        <h6>Owner recovery code</h6>
+        <p class="small text-muted">
+          {% if has_code %}A recovery code exists. If you lost it, create a new one (the old one stops working).
+          {% else %}No recovery code yet. Create one so a forgotten owner password can be reset.{% endif %}
+        </p>
+        <form method="post" action="{% url 'accounts:recovery_new' %}" onsubmit="return confirm('Create a new recovery code? The old one will stop working.');">
+          {% csrf_token %}
+          <button class="btn btn-outline-warning w-100" type="submit">{% if has_code %}Create a new code{% else %}Create a recovery code{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <div>
+    <h3 class="m-0">Dashboard</h3>
+    <div class="text-muted">Welcome, {{ user.first_name|default:user.username }}</div>
+  </div>
+</div>
+
+<div class="quick-actions d-flex flex-wrap gap-2 mb-4">
+  {% if user.is_owner or user.is_sales %}<a class="btn btn-primary btn-lg" href="{% url 'sales:pos' %}">New sale</a>{% endif %}
+  {% if user.is_owner %}<a class="btn btn-outline-primary btn-lg" href="{% url 'inventory:product_add' %}">Add product</a>{% endif %}
+  {% if user.is_owner or user.is_storekeeper %}<a class="btn btn-outline-primary btn-lg" href="{% url 'inventory:stock_receive' %}">Stock in</a>{% endif %}
+  {% if user.is_owner %}<a class="btn btn-outline-secondary btn-lg" href="{% url 'reports:sales' %}">Reports</a>{% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  {% if user.is_owner %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card"><div class="card-body">
+      <div class="text-muted small">Today's sales</div>
+      <div class="stat-value">{{ shop.currency_symbol }}{{ today_total }}</div>
+    </div></div>
+  </div>
+  {% endif %}
+  {% if user.is_owner or user.is_sales %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card blue"><div class="card-body">
+      <div class="text-muted small">Sales today</div>
+      <div class="stat-value">{{ today_count }}</div>
+    </div></div>
+  </div>
+  {% endif %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card warn"><div class="card-body">
+      <div class="text-muted small">Low-stock items</div>
+      <div class="stat-value">{{ low_stock_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card amber"><div class="card-body">
+      <div class="text-muted small">Expiring soon</div>
+      <div class="stat-value">{{ expiring_count }}</div>
+    </div></div>
+  </div>
+  {% if user.is_owner %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card amber"><div class="card-body">
+      <div class="text-muted small">Owed on credit</div>
+      <div class="stat-value">{{ shop.currency_symbol }}{{ credit_owed }}</div>
+    </div></div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between">
+        <span>Running low</span>
+        <a class="small" href="{% url 'inventory:product_list' %}?filter=low">See all</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for p in low_stock_items %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ p.name }}</span>
+            <span class="text-danger">{{ p.quantity }} {{ p.unit }} left</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Nothing is running low.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between">
+        <span>Expiring soon</span>
+        <a class="small" href="{% url 'inventory:product_list' %}?filter=expiring">See all</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for p in expiring_items %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ p.name }}</span>
+            <span class="text-warning-emphasis">{{ p.expiry_date|date:"d M Y" }} ({{ p.quantity }} left)</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Nothing is close to expiring.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

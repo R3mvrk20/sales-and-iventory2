@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Save your recovery code{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm border-warning">
+      <div class="card-body">
+        <h4>Save your recovery code</h4>
+        {% if intro %}<p class="text-muted">{{ intro }}</p>{% endif %}
+        <p>This recovery code lets you set a new owner password if you ever forget it.
+           <strong>It is shown only once.</strong> Write it down and keep it somewhere safe, away from this computer.</p>
+        <div class="display-6 text-center font-monospace my-4 user-select-all">{{ code }}</div>
+        <div class="alert alert-warning small">Anyone with this code and the owner's username can reset the owner password. Do not share it.</div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-primary" href="{% url next_url %}">{{ next_label }}</a>
+          <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

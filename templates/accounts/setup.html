@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Set up your shop{% endblock %}
+{% block content %}
+<div class="text-center mt-3">
+  <span class="brand-mark brand-mark-lg">{{ shop.shop_name|slice:":1" }}</span>
+  <h3 class="mt-2 mb-0">{{ shop.shop_name }}</h3>
+</div>
+<div class="row justify-content-center auth-card">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-1">Welcome</h4>
+        <p class="text-muted">Name your shop and create the owner account. This only happens once.</p>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_div }}
+          <button class="btn btn-primary w-100 mt-2" type="submit">Create shop</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+*.pyc
+__pycache__/
+venv/
+data/
+staticfiles/
+static/vendor/
+desktop/node_modules/
+desktop/server-dist/
+desktop/build-tmp/
+desktop/release/

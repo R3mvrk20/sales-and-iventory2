@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Sales report{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="m-0">Sales report</h3>
+    <div class="text-muted">{{ shop.shop_name }} | {{ label }}</div>
+  </div>
+  <div class="d-flex gap-2 d-print-none">
+    <a class="btn btn-outline-secondary" href="{% url 'reports:sales_csv' %}?period={{ period }}&start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">Export CSV (Excel)</a>
+    <button class="btn btn-primary" type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<form class="row g-2 mb-4 d-print-none" method="get" id="period-form">
+  <div class="col-md-3">
+    <select class="form-select" name="period" id="period">
+      <option value="today" {% if period == "today" %}selected{% endif %}>Today</option>
+      <option value="yesterday" {% if period == "yesterday" %}selected{% endif %}>Yesterday</option>
+      <option value="week" {% if period == "week" %}selected{% endif %}>This week</option>
+      <option value="month" {% if period == "month" %}selected{% endif %}>This month</option>
+      <option value="custom" {% if period == "custom" %}selected{% endif %}>Custom dates</option>
+    </select>
+  </div>
+  <div class="col-md-3"><input class="form-control" type="date" name="start" value="{{ start|date:'Y-m-d' }}"></div>
+  <div class="col-md-3"><input class="form-control" type="date" name="end" value="{{ end|date:'Y-m-d' }}"></div>
+  <div class="col-md-3"><button class="btn btn-outline-secondary w-100" type="submit">Show report</button></div>
+  <div class="form-text">Pick "Custom dates" to use the two date boxes.</div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Sales made</div><div class="fs-4">{{ r.sales_count }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Net sales (after discounts)</div><div class="fs-4">{{ shop.currency_symbol }}{{ r.net_sales }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Refunds for returns</div><div class="fs-4">{{ shop.currency_symbol }}{{ r.refunds }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Revenue</div><div class="fs-4">{{ shop.currency_symbol }}{{ r.revenue }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Cost of goods sold</div><div class="fs-4">{{ shop.currency_symbol }}{{ r.cost }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Gross profit</div><div class="fs-4">{{ shop.currency_symbol }}{{ r.gross_profit }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Expenses</div><div class="fs-4">{{ shop.currency_symbol }}{{ r.expenses }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card shadow-sm border-success"><div class="card-body">
+    <div class="text-muted small">Net profit</div>
+    <div class="fs-4 {% if r.net_profit < 0 %}text-danger{% else %}text-success{% endif %}">{{ shop.currency_symbol }}{{ r.net_profit }}</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">By payment method</div>
+      <table class="table table-sm mb-0">
+        {% for row in r.by_payment %}
+          <tr><td>{{ row.method }}</td><td class="text-end">{{ row.count }} sale{{ row.count|pluralize }}</td><td class="text-end">{{ shop.currency_symbol }}{{ row.total }}</td></tr>
+        {% empty %}<tr><td class="text-muted">No sales in this period.</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Day by day</div>
+      <table class="table table-sm mb-0">
+        {% for row in r.daily %}
+          <tr><td>{{ row.day|date:"D d M Y" }}</td><td class="text-end">{{ row.count }} sale{{ row.count|pluralize }}</td><td class="text-end">{{ shop.currency_symbol }}{{ row.total }}</td></tr>
+        {% empty %}<tr><td class="text-muted">No sales in this period.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Best-selling products</div>
+      <table class="table table-sm mb-0">
+        {% for row in r.top %}
+          <tr><td>{{ row.product__name }}</td><td class="text-end">{{ row.qty }} {{ row.product__unit }}</td><td class="text-end">{{ shop.currency_symbol }}{{ row.revenue }}</td></tr>
+        {% empty %}<tr><td class="text-muted">Nothing sold in this period.</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Slow-moving products (in stock, least sold)</div>
+      <table class="table table-sm mb-0">
+        {% for p in r.slow %}
+          <tr><td>{{ p.name }}</td><td class="text-end">sold {{ p.sold }}</td><td class="text-end">{{ p.quantity }} {{ p.unit }} left</td></tr>
+        {% empty %}<tr><td class="text-muted">No products in stock.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<p class="text-muted small mt-3">
+  Revenue = net sales - refunds. Cost of goods = buying price of items sold (less items returned).
+  Gross profit = revenue - cost of goods. Net profit = gross profit - expenses.
+  Voided sales are left out. Best-selling counts items sold before any returns.
+</p>
+{% endblock %}

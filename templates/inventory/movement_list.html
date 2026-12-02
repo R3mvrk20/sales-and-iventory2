@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Stock history{% endblock %}
+{% block content %}
+<h3 class="mb-3">Stock history</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5">
+    <select class="form-select" name="product" data-searchable data-placeholder="All products">
+      <option value="">All products</option>
+      {% for p in products %}
+        <option value="{{ p.pk }}" {% if selected_product == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" name="type">
+      <option value="">All types</option>
+      {% for value, label in types %}
+        <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><button class="btn btn-outline-secondary w-100" type="submit">Filter</button></div>
+</form>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>When</th><th>Product</th><th>Type</th><th class="text-end">Change</th><th class="text-end">Balance</th><th>By</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+      {% for m in movements %}
+        <tr>
+          <td>{{ m.created_at|date:"d M Y H:i" }}</td>
+          <td>{{ m.product.name }}</td>
+          <td>{{ m.get_movement_type_display }}</td>
+          <td class="text-end {% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity }}</td>
+          <td class="text-end">{{ m.balance_after }}</td>
+          <td>{{ m.user|default:"-" }}</td>
+          <td class="small text-muted">{{ m.reason }} {{ m.reference }} {% if m.supplier %}({{ m.supplier }}){% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No stock movements yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="text-muted small mt-2">Showing the latest 200 movements.</p>
+{% endblock %}

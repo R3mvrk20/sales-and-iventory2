@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="m-0">{{ customer.name }}</h3>
+  <a class="btn btn-outline-secondary" href="{% url 'sales:customer_list' %}">All customers</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <div class="text-muted small">Phone</div><div>{{ customer.phone|default:"-" }}</div>
+      <div class="text-muted small mt-2">Address</div><div>{{ customer.address|default:"-" }}</div>
+      <hr>
+      <div class="text-muted small">Owes</div>
+      <div class="fs-3 {% if customer.balance > 0 %}text-danger{% endif %}">{{ shop.currency_symbol }}{{ customer.balance }}</div>
+    </div></div>
+    {% if customer.balance > 0 %}
+    <div class="card shadow-sm"><div class="card-body">
+      <h6>Record a payment</h6>
+      <form method="post">{% csrf_token %}{{ form.as_div }}
+        <button class="btn btn-success mt-2" type="submit">Save payment</button>
+      </form>
+    </div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Recent sales</div>
+      <ul class="list-group list-group-flush">
+        {% for s in sales %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{% url 'sales:sale_detail' s.pk %}">{{ s.receipt_no }}</a>
+            <span>{{ s.created_at|date:"d M Y" }} | {{ s.get_payment_method_display }} | {{ shop.currency_symbol }}{{ s.total }}
+              {% if s.status == "voided" %}<span class="badge text-bg-danger">Voided</span>{% endif %}</span>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">No sales yet.</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header">Payments received</div>
+      <ul class="list-group list-group-flush">
+        {% for p in payments %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ p.created_at|date:"d M Y H:i" }}</span><span>{{ shop.currency_symbol }}{{ p.amount }} ({{ p.method }})</span>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">No payments yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Credit report{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="m-0">Credit report</h3>
+    <div class="text-muted">{{ shop.shop_name }} | Customers who owe money</div>
+  </div>
+  <button class="btn btn-primary d-print-none" type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+<div class="card shadow-sm">
+  <table class="table mb-0">
+    <thead class="table-light"><tr><th>Customer</th><th>Phone</th><th class="text-end">Owes</th></tr></thead>
+    <tbody>
+    {% for c in r.customers %}
+      <tr><td><a href="{% url 'sales:customer_detail' c.pk %}">{{ c.name }}</a></td><td>{{ c.phone|default:"-" }}</td>
+        <td class="text-end text-danger">{{ shop.currency_symbol }}{{ c.balance }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="text-center text-muted py-4">Nobody owes anything.</td></tr>{% endfor %}
+    </tbody>
+    {% if r.customers %}<tfoot><tr><th colspan="2">Total owed</th><th class="text-end">{{ shop.currency_symbol }}{{ r.total }}</th></tr></tfoot>{% endif %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<h3 class="mb-3">Suppliers</h3>
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Add supplier</h5>
+      <form method="post">{% csrf_token %}{{ form.as_div }}
+        <button class="btn btn-primary mt-2" type="submit">Add</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <ul class="list-group list-group-flush">
+        {% for s in suppliers %}
+          <li class="list-group-item">
+            <strong>{{ s.name }}</strong>
+            <div class="text-muted small">{{ s.phone }} {{ s.email }} {{ s.address }}</div>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">No suppliers yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

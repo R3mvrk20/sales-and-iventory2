@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="mb-1">{{ title }}</h4>
+        {% if subtitle %}<p class="text-muted">{{ subtitle }}</p>{% endif %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_div }}
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">{{ submit_label|default:"Save" }}</button>
+            {% if back_url %}<a class="btn btn-outline-secondary" href="{% url back_url %}">Cancel</a>{% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
